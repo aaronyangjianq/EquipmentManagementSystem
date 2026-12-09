@@ -1,0 +1,5 @@
+# Allow only the offline app and its public documentation.
+*
+!.gitignore
+!index.html
+!README.md
