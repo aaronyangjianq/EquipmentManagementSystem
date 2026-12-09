@@ -1,0 +1,1495 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; object-src 'none'; form-action 'none'; base-uri 'none'; frame-src 'none'; worker-src 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>DMS · 设备管理系统</title>
+  <style>:root {
+  color-scheme: light;
+  --nav: #37395e;
+  --peach: #eac9b0;
+  --paper: #fff;
+  --pale: #f2f3f5;
+  --border: #e5e6eb;
+  --muted: #86909c;
+  --ink: #1d2129;
+  --primary: #4178ae;
+  --danger: #d84b43;
+  font: 14px/1.57 "Microsoft YaHei", "PingFang SC", Arial, sans-serif;
+  color: var(--ink);
+  background: var(--pale);
+}
+.source-label { color: #52617a; margin: 2px 0 16px; }
+.counts { border-top: 1px solid var(--border); }
+.counts > div { display: flex; justify-content: space-between; padding: 8px 12px; border-bottom: 1px solid var(--border); }
+.counts strong { color: var(--nav); font-variant-numeric: tabular-nums; }
+.home-links { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(300px,100%),1fr)); gap: 16px; }
+.home-links button { height: auto; display: flex; gap: 12px; justify-content: space-between; padding: 20px 16px; }
+.home-links strong { color: var(--primary); }
+.import-msg { color: var(--danger); }
+.modal-foot { flex-wrap: wrap; }
+.modal-head .link { font-size: 20px; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button, select { cursor: pointer; }
+button, input, select, textarea { border-radius: 2px; }
+button {
+  height: 32px;
+  padding: 0 15px;
+  white-space: nowrap;
+  border: 1px solid transparent;
+  color: #4e5969;
+  background: var(--pale);
+}
+button:hover { background: #e5e6eb; }
+button:active { background: #c9cdd4; }
+button:disabled { cursor: not-allowed; opacity: .48; }
+button:focus-visible, a:focus-visible { outline: 2px solid #7ba7df; outline-offset: -2px; }
+button.primary { color: white; background: var(--primary); }
+button.primary:hover { background: #538ac0; }
+button.primary:active { background: #336495; }
+button.link, a.link { background: transparent; border: none; padding: 0 4px; color: var(--primary); }
+button.link:hover, a.link:hover { color: #2364aa; background: #edf4fb; }
+button.danger { color: var(--danger); }
+button.danger:hover { color: #bc362e; background: #fcedeb; }
+button.small { height: 24px; padding: 0 9px; font-size: 12px; }
+input:not([type=radio],[type=checkbox],[type=file]), select, textarea {
+  min-width: 0;
+  max-width: 100%;
+  height: 32px;
+  padding: 4px 12px;
+  border: 1px solid transparent;
+  outline: none;
+  background-color: var(--pale);
+}
+input:not([type=radio],[type=checkbox],[type=file]):hover, select:hover, textarea:hover { background-color: #e5e6eb; }
+input:not([type=radio],[type=checkbox],[type=file]):focus, select:focus, textarea:focus { border-color: var(--primary); background-color: white; }
+input::placeholder, textarea::placeholder { color: var(--muted); }
+input[type=radio], input[type=checkbox] { width: 15px; height: 15px; margin: 0; vertical-align: middle; accent-color: var(--primary); }
+input:disabled, textarea:disabled, select:disabled { opacity: 1; color: #4e5969; cursor: default; }
+textarea { height: 56px; min-height: 54px; resize: vertical; }
+
+/* Navigation and page chrome */
+#dms {
+  --sidebar: 220px;
+  display: grid;
+  grid-template: 60px minmax(0, 1fr) / var(--sidebar) minmax(0, 1fr);
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+}
+.topbar, #dms-side { background: var(--nav); color: #fff; }
+.topbar {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  padding-right: 12px;
+}
+.brand { padding-left: 24px; display: flex; align-items: center; gap: 24px; width: 136px; }
+.brand svg { color: #e6a77b; }
+.brand strong { font: 700 16px Arial, sans-serif; }
+.dms-icon {
+  display: block;
+  width: 20px;
+  height: 20px;
+  flex: 0 0 auto;
+  stroke: currentColor;
+  stroke-width: 1.55;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  fill: none;
+}
+.topbar button, #dms-side button, .tabbar button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  color: inherit;
+}
+.topbar button { height: 36px; color: #f0f1fa; }
+.topbar button:hover, #dms-side .side-tools button:hover { background: #ffffff18; }
+.shell-icon { width: 38px; flex: 0 0 38px; }
+#nav-toggle { margin-right: 22px; color: var(--peach); }
+#nav-toggle svg { width: 17px; height: 17px; }
+#nav-toggle[aria-expanded=false] svg { transform: rotate(180deg); }
+.company {
+  width: 230px;
+  height: 32px;
+  padding: 0 12px;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--ink);
+  background: var(--pale);
+  border-radius: 2px;
+  min-width: 0;
+}
+.company span, .dms-user div span { white-space: nowrap; text-overflow: ellipsis; overflow: hidden; }
+.company .dms-icon, .menu-item i .dms-icon { width: 14px; height: 14px; opacity: .73; }
+.top-tools { margin-left: auto; display: flex; align-items: center; gap: 10px; padding-left: 14px; }
+.offline { display: inline-flex; align-items: center; gap: 7px; margin-right: 9px; color: #e1e3f2; font-size: 12px; white-space: nowrap; }
+.offline i { width: 6px; height: 6px; background: #8fd9c3; border-radius: 50%; }
+#data-manage { gap: 7px; padding: 0 10px; font-size: 13px; }
+#data-manage .dms-icon { width: 17px; height: 17px; }
+#dms-side { display: flex; flex-direction: column; min-height: 0; }
+#dms-menu { min-height: 0; padding: 4px 8px; overflow: auto; scrollbar-width: thin; scrollbar-color: #ffffff38 transparent; flex: 1; }
+#dms-menu .menu-item {
+  width: 100%;
+  height: 40px;
+  justify-content: flex-start;
+  padding: 0 12px;
+  margin: 0 0 4px;
+  gap: 16px;
+}
+#dms-menu .menu-item > .dms-icon { color: #e6b492; }
+#dms-menu .depth-1 { padding-left: 48px; }
+#dms-menu .depth-2 { padding-left: 68px; }
+.menu-item i { margin-left: auto; }
+.menu-item[aria-expanded=true] i { transform: rotate(180deg); }
+#dms-menu .menu-item:hover { color: var(--nav); background: #f5e7dc; }
+#dms-menu .menu-item.branch, #dms-menu .menu-item.selected { color: var(--nav); background: var(--peach); }
+#dms-menu .menu-item.selected:not(.depth-0) { background: #f6e7db; }
+#dms-menu .menu-item:is(:hover,.branch,.selected) > .dms-icon { color: currentColor; }
+#dms-side .side-tools button {
+  width: 100%;
+  height: 46px;
+  justify-content: flex-start;
+  padding-left: 24px;
+  gap: 18px;
+  font-size: 12px;
+  color: #c9cce0;
+}
+.side-tools .dms-icon { height: 23px; width: 23px; }
+.dms-user { border-top: 1px solid #27294b; padding: 0 25px; height: 70px; display: flex; align-items: center; gap: 14px; font-size: 12px; }
+.dms-user div { display: grid; min-width: 0; }
+#dms-dept { color: #d1d4e4; }
+#dms-avatar { display: grid; place-items: center; width: 25px; height: 25px; border: 1px solid #b4b6ce; border-radius: 50%; }
+#dms.collapsed { --sidebar: 64px; }
+.collapsed #dms-menu > div, .collapsed .menu-item > :is(span,i), .collapsed .side-tools span, .collapsed .dms-user div { display: none; }
+#dms.collapsed #dms-side button, .collapsed .dms-user { justify-content: center; padding: 0; }
+#side-cover { display: none; }
+.dms-work { display: grid; min-height: 0; grid-template-rows: 40px minmax(0, 1fr); gap: 10px; padding: 10px 20px 16px; min-width: 0; }
+.tabbar { display: flex; background: white; color: #4e5969; align-items: center; font-size: 12px; min-width: 0; }
+.tabbar .shell-icon { height: 100%; width: 40px; flex-basis: 40px; }
+.tabbar .dms-icon { width: 14px; height: 14px; }
+#dms-tabs { flex: 1; display: flex; overflow: auto; scrollbar-width: none; gap: 6px; }
+.dms-tab { height: 34px; display: flex; align-items: center; border-bottom: 2px solid transparent; }
+.dms-tab.current { color: var(--nav); border-bottom-color: #c0c5d4; }
+.tabbar .tab-name { padding: 0 8px; }
+.tabbar .tab-close { width: 18px; height: 18px; margin-right: 5px; border-radius: 50%; }
+.tabbar button:hover { background: var(--pale); color: var(--nav); }
+
+/* List workspace */
+#content { min-width: 0; min-height: 0; overflow: auto; }
+.panel { background: white; display: flex; flex-direction: column; padding: 20px; min-width: 0; min-height: 0; }
+#content > .panel:only-child { height: 100%; overflow: auto; }
+.filters, .detail-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: start;
+  gap: 14px 15px;
+  margin: 0;
+}
+.filters { padding: 5px 0 12px; padding-right: 240px; border-bottom: 1px solid var(--border); position: relative; }
+.field { display: flex; align-items: center; min-width: 0; gap: 16px; color: #4e5969; }
+.field > span:first-child { min-width: 56px; text-align: right; flex: 0 0 auto; white-space: nowrap; }
+.field > :is(input:not([type=radio],[type=checkbox]), select, textarea) { flex: 1; width: 0; color: var(--ink); }
+.field > select { text-overflow: ellipsis; }
+.field > select:has(option[value=""]:checked) { color: var(--muted); }
+.field > select option { color: var(--ink); }
+.actions, .toolbar, .pager, .footer, .modal-foot, .modal-head { display: flex; align-items: center; gap: 10px; }
+.actions { flex-wrap: wrap; }
+.filters > .actions { position: absolute; top: 5px; right: 0; width: 222px; justify-content: flex-end; }
+.toolbar { justify-content: space-between; min-height: 54px; padding: 10px 0; flex-shrink: 0; color: #4e5969; }
+.toolbar h2, .toolbar h3 { margin: 0; font-size: 14px; font-weight: 400; }
+.table-wrap {
+  width: 100%;
+  min-height: 135px;
+  min-width: 0;
+  overflow: auto;
+  position: relative;
+  isolation: isolate;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #bdc4d0 #f6f7fa;
+}
+.panel > .table-wrap { flex: 1; }
+table { background: white; width: 100%; text-align: left; border-spacing: 0; table-layout: fixed; }
+th, td {
+  padding: 0 16px;
+  height: 47px;
+  border-right: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  font-weight: 400;
+  vertical-align: middle;
+}
+th { height: 42px; color: #1d2129; background: var(--pale); border-top: 1px solid var(--border); position: sticky; top: 0; z-index: 2; }
+tr > :first-child { border-left: 1px solid var(--border); }
+thead tr:first-child th:first-child { border-top-left-radius: 4px; }
+thead tr:first-child th:last-child { border-top-right-radius: 4px; }
+td { background: white; }
+tr:hover > td { background: #f7f8fa; }
+tr.selected > td { background: #edf4fb; }
+.fixed-right { position: sticky; right: 0; z-index: 1; box-shadow: -1px 0 var(--border); }
+th.fixed-right { z-index: 3; }
+.center { text-align: center; padding-inline: 4px; }
+.empty { text-align: center; height: 145px; color: var(--muted); }
+.pager { flex-shrink: 0; justify-content: flex-end; padding: 14px 0 0; gap: 8px; white-space: nowrap; flex-wrap: wrap; }
+.pager button { min-width: 32px; padding: 0 7px; background: transparent; }
+.pager button:hover { background: var(--pale); }
+.pager .active { background: #ebf2fa; color: var(--primary); font-weight: 500; }
+.pager input:not([type=radio],[type=checkbox],[type=file]) { width: 58px; padding: 3px 6px; text-align: center; }
+.pager select { width: auto; padding-inline: 8px; }
+.muted { color: var(--muted); }
+.list-panel .filters { flex-shrink: 0; }
+.filters.folded > .field:nth-child(n+4) { display: none; }
+.filters > .actions .filter-fold { width: 32px; padding: 0; }
+.filter-fold:before {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  content: "";
+  border-top: 1.5px solid currentColor;
+  border-left: 1.5px solid currentColor;
+  transform: translateY(2px) rotate(45deg);
+}
+.filters.folded .filter-fold:before { transform: translateY(-2px) rotate(225deg); }
+.date-range { display: flex; align-items: center; gap: 4px; flex: 1; min-width: 0; background: var(--pale); }
+.date-range input[type=date]:not([type=radio],[type=checkbox],[type=file]) { flex: 1; min-width: 0; padding: 3px 5px; font-size: 13px; }
+.date-range input::-webkit-calendar-picker-indicator { margin-left: 0; padding-inline: 1px; }
+.date-range .muted { font-size: 12px; }
+.dms-grid .row-actions button + button { margin-left: 8px; }
+.dms-grid .device-name { display: block; overflow: hidden; text-overflow: ellipsis; max-width: 100%; padding: 0; }
+.dms-grid .maintenance-state { border-radius: 2px; padding: 3px 9px; font-size: 13px; }
+.maintenance-state.done { background: #e8f9ef; color: #128550; }
+.maintenance-state.waiting { background: #fff3df; color: #ae640c; }
+.dms-grid .reminder { margin-left: 8px; }
+.page-total { margin-right: 8px; }
+.pager button[aria-label="上一页"], .pager button[aria-label="下一页"] { font-size: 20px; line-height: 1; }
+.pager button[aria-label="上一页"]:disabled, .pager button[aria-label="下一页"]:disabled { color: #a3aab4; }
+.pager input[type=number]::-webkit-inner-spin-button { appearance: none; }
+.dms-grid .empty { text-align: left; padding-inline-start: min(45%, max(60px, calc(50vw - 178px))); }
+
+/* Detail pages and dialogs */
+.page-title, .section-title { margin: 0; font-size: 16px; font-weight: 400; }
+.page-title { padding: 0 0 12px; margin-bottom: 15px; border-bottom: 1px solid var(--border); }
+.section-title { font-size: 14px; color: #4e5969; font-weight: 600; margin-bottom: 10px; }
+.detail-grid { gap: 34px 16px; margin-bottom: 32px; }
+.detail-grid .field { align-items: flex-start; }
+.detail-grid .field > span:first-child { line-height: 32px; min-width: 112px; }
+.subpanel { border: 1px solid var(--border); border-radius: 2px; padding: 16px; min-width: 0; }
+.subpanel .page-title { margin: -4px -16px 16px; padding: 0 16px 12px; }
+.subpanel td { height: 41px; }
+.dms-detail > .page-title { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.dms-detail > .page-title small { font-size: 12px; }
+.dms-detail > .footer { flex-shrink: 0; padding-top: 16px; }
+.detail-body { min-width: 0; }
+.dms-detail .detail-grid .field span:first-child { min-width: 118px; }
+.field > .required::before { content: "*"; color: #dc4939; padding-right: 4px; }
+.detail-note { margin: 0 0 15px; padding: 10px 14px; color: #4e5969; background: #f7f8fa; }
+.detail-table td.wrap-value { white-space: pre-wrap; overflow-wrap: anywhere; padding-block: 8px; }
+.subpanel .table-wrap { min-height: 0; }
+.modal .subpanel .detail-table :is(th, td) { padding: 7px 9px; white-space: normal; overflow-wrap: anywhere; }
+.notice-state { display: inline-flex; align-items: center; gap: 8px; }
+.notice-state::before { content: ""; width: 25px; height: 14px; border-radius: 10px; background: radial-gradient(circle at 7px 7px, white 5px, transparent 6px), #c9cdd4; }
+.notice-state.enabled::before { background: radial-gradient(circle at 18px 7px, white 5px, transparent 6px), var(--primary); }
+.footer { margin-top: auto; padding: 15px 0 0; justify-content: flex-end; }
+.modal {
+  width: min(680px, 94vw);
+  max-width: 96vw;
+  max-height: 90vh;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  color: var(--ink);
+  background: white;
+  box-shadow: 0 8px 32px #1d21291c;
+}
+.modal[open] { display: flex; flex-direction: column; }
+.modal::backdrop { background: #1d212966; }
+.modal-head { padding: 14px 20px; justify-content: space-between; font-size: 16px; font-weight: 500; border-bottom: 1px solid var(--border); }
+.modal-body { padding: 20px; overflow: auto; }
+.modal-body .detail-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 14px; margin-bottom: 16px; }
+.modal-foot { padding: 12px 20px; justify-content: flex-end; border-top: 1px solid var(--border); }
+.toast { position: fixed; z-index: 50; top: 70px; left: 50%; transform: translateX(-50%); background: white; border-radius: 3px; box-shadow: 0 4px 20px #1d212926; padding: 10px 18px; }
+
+@media (max-width: 1450px) {
+  .filters { padding-right: 218px; }
+  .filters > .actions { width: 208px; }
+  .field { gap: 10px; }
+  .filters .actions { gap: 6px; }
+  .filters button { padding-inline: 12px; }
+}
+@media (max-width: 1190px) {
+  .filters, .detail-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .filters.folded > .field:nth-child(n+3) { display: none; }
+  .detail-grid { gap: 18px 14px; }
+  .dms-work { padding-inline: 12px; }
+  .panel { padding: 14px; }
+}
+@media (max-width: 960px) {
+  .filters { padding-right: 0; }
+  .filters > .actions { position: static; width: auto; grid-column: 1/-1; }
+  .top-tools { gap: 3px; }
+  .company { max-width: 190px; }
+  .detail-grid .field > span:first-child { min-width: 98px; }
+}
+@media (max-width: 760px) {
+  #dms { --sidebar: 0px; grid-template-rows: 50px minmax(0,1fr); }
+  .topbar { padding-right: 6px; }
+  .brand { width: auto; gap: 8px; padding-left: 10px; }
+  .brand svg { width: 17px; }
+  #nav-toggle { margin: 0 8px 0 5px; }
+  .top-tools { padding-left: 4px; }
+  .offline { margin-right: 0; gap: 4px; }
+  #dms-side { position: fixed; top: 50px; bottom: 0; left: 0; z-index: 12; width: 220px; visibility: hidden; }
+  .mobile-open #dms-side { visibility: visible; }
+  .mobile-open #side-cover { display: block; position: fixed; inset: 50px 0 0; height: auto; z-index: 11; padding: 0; background: #1d212958; }
+  .dms-work { grid-column: 2; padding: 7px; gap: 7px; grid-template-rows: 36px minmax(0,1fr); }
+  .panel { padding: 12px; }
+  .filters, .detail-grid { gap: 10px; }
+  .detail-grid, .modal-body .detail-grid { grid-template-columns: 1fr; }
+  .pager { gap: 4px; font-size: 12px; }
+  .pager button { min-width: 24px; height: 28px; padding: 0 5px; }
+  .toolbar { flex-wrap: wrap; }
+}
+@media (max-width: 565px) {
+  .company, .top-tools .shell-icon { display: none; }
+  .field { gap: 5px; align-items: stretch; flex-direction: column; }
+  .field > span:first-child, .detail-grid .field > span:first-child { line-height: 18px; text-align: left; font-size: 12px; }
+  .field > :is(input:not([type=radio],[type=checkbox]),select,textarea) { width: 100%; flex: unset; }
+  .filters > .actions { justify-content: flex-start; }
+  .panel > .table-wrap { min-height: 220px; }
+  .date-range { width: 100%; }
+  .filters .field:has(.date-range) { grid-column: 1 / -1; }
+  .dms-grid .fixed-right { position: static; }
+  .dms-grid th.fixed-right { position: sticky; right: auto; }
+  .dms-grid .empty { padding-left: calc(50vw - 64px); }
+}
+@media (min-width: 1191px) and (max-width: 1500px), (min-width: 566px) and (max-width: 1090px) {
+  .filters .field:has(.date-range) { grid-column: span 2; }
+}
+</style>
+</head>
+<body>
+  <div id="dms">
+    <header class="topbar">
+      <div class="brand">
+        <svg viewBox="0 0 22 36" width="22" height="36" fill="currentColor" aria-hidden="true">
+          <path d="M2 7 9 3v26l-7 4zM12 3l6-3v13l-6 3zm0 16 6-3v13l-6 4z"/>
+        </svg>
+        <strong>DMS</strong>
+      </div>
+      <button type="button" id="nav-toggle" class="shell-icon" aria-label="收起菜单" aria-controls="dms-side" aria-expanded="true" data-icon="collapse"></button>
+      <div class="company"><span id="dms-company">演示组织</span><i data-icon="down"></i></div>
+      <div class="top-tools">
+        <span class="offline"><i></i>离线仿真</span>
+        <button type="button" id="data-manage"><i data-icon="database"></i>数据管理</button>
+        <button type="button" class="shell-icon" id="dms-full" data-icon="fullscreen" aria-label="进入全屏" title="进入全屏"></button>
+        <button type="button" class="shell-icon" data-nav="主页" data-icon="home" title="主页" aria-label="主页"></button>
+      </div>
+    </header>
+    <aside id="dms-side">
+      <nav id="dms-menu" aria-label="设备管理系统主菜单"></nav>
+      <div class="side-tools">
+        <button type="button" data-nav="PDA" title="PDA"><i data-icon="scan"></i><span>PDA</span></button>
+        <button type="button" data-nav="操作文档" title="操作文档"><i data-icon="help"></i><span>操作文档</span></button>
+      </div>
+      <div class="dms-user">
+        <span id="dms-avatar">演</span>
+        <div><span id="dms-user">演示用户</span><span id="dms-dept">设备管理</span></div>
+      </div>
+    </aside>
+    <div class="dms-work">
+      <div class="tabbar">
+        <button type="button" class="shell-icon" id="tab-prev" data-icon="left" aria-label="向左滚动页签"></button>
+        <div id="dms-tabs" role="tablist" aria-label="已打开的页面"></div>
+        <button type="button" class="shell-icon" id="tab-next" data-icon="right" aria-label="向右滚动页签"></button>
+      </div>
+      <main id="content"></main>
+    </div>
+    <button type="button" id="side-cover" aria-label="关闭菜单"></button>
+  </div>
+  <script id="snapshot" type="application/json">{"format":"dms-snapshot-v1","source":"演示数据 · 可在数据管理中导入本地快照","grids":{"设备台账":{"title":"设备列表","headers":["资产ID","资产类型","设备名称","公司","所属部门","设备类型","使用状态","原铭牌资产ID","规格型号","保管人","线体","采购日期","供应商","创建时间","保养者","重要程度","联系电话","尺寸(长*宽*高）","重量(kg)","电耗(KW/h)","保养类别","月保养日期","季保养日期","年保养日期","操作"],"widths":[150,120,120,180,180,160,160,180,180,180,180,160,180,160,180,180,180,180,180,180,180,180,180,180,100],"filters":["资产ID","线体","保管人","供应商","部门","设备名称","设备类型","使用状态","采购日期","创建日期"],"actions":["导出"],"rows":[["DEMO-001","生产设备","桌面点胶机","设备管理演示组织","设备组","生产设备","在用","","M-100","演示员甲","1 号线","2026-01-02","示例供应商","2026-01-03","演示员甲","一般设备","","","","","月","2026-09-10","","","编辑"],["DEMO-002","生产设备","装配工作台","设备管理演示组织","装配组","生产设备","在用","","M-101","演示员乙","2 号线","2026-01-02","示例供应商","2026-01-03","演示员乙","一般设备","","","","","月","2026-09-11","","","编辑"],["DEMO-003","生产设备","数控车床","设备管理演示组织","设备组","生产设备","在用","","M-102","演示员丙","3 号线","2026-01-02","示例供应商","2026-01-03","演示员丙","一般设备","","","","","月","2026-09-12","","","编辑"],["DEMO-004","生产设备","工业打印机","设备管理演示组织","装配组","生产设备","在用","","M-103","演示员甲","1 号线","2026-01-02","示例供应商","2026-01-03","演示员甲","一般设备","","","","","月","2026-09-13","","","编辑"],["DEMO-005","生产设备","自动锁付机","设备管理演示组织","设备组","生产设备","在用","","M-104","演示员乙","2 号线","2026-01-02","示例供应商","2026-01-03","演示员乙","一般设备","","","","","月","2026-09-14","","","编辑"],["DEMO-006","生产设备","视觉检测台","设备管理演示组织","装配组","生产设备","在用","","M-105","演示员丙","3 号线","2026-01-02","示例供应商","2026-01-03","演示员丙","一般设备","","","","","月","2026-09-15","","","编辑"],["DEMO-007","生产设备","输送带","设备管理演示组织","设备组","生产设备","在用","","M-106","演示员甲","1 号线","2026-01-02","示例供应商","2026-01-03","演示员甲","一般设备","","","","","月","2026-09-16","","","编辑"],["DEMO-008","生产设备","气密检测仪","设备管理演示组织","装配组","生产设备","在用","","M-107","演示员乙","2 号线","2026-01-02","示例供应商","2026-01-03","演示员乙","一般设备","","","","","月","2026-09-17","","","编辑"],["DEMO-009","生产设备","精密压装机","设备管理演示组织","设备组","生产设备","在用","","M-108","演示员丙","3 号线","2026-01-02","示例供应商","2026-01-03","演示员丙","一般设备","","","","","月","2026-09-18","","","编辑"],["DEMO-010","生产设备","自动包装机","设备管理演示组织","装配组","生产设备","在用","","M-109","演示员甲","1 号线","2026-01-02","示例供应商","2026-01-03","演示员甲","一般设备","","","","","月","2026-09-19","","","编辑"],["DEMO-011","生产设备","热压机","设备管理演示组织","设备组","生产设备","停用","","M-110","演示员乙","2 号线","2026-01-02","示例供应商","2026-01-03","演示员乙","一般设备","","","","","月","2026-09-20","","","编辑"],["DEMO-012","生产设备","冷水机","设备管理演示组织","装配组","生产设备","在用","","M-111","演示员丙","3 号线","2026-01-02","示例供应商","2026-01-03","演示员丙","一般设备","","","","","月","2026-09-21","","","编辑"]]},"保养基准书":{"title":"保养基准书列表","headers":["","序号","申请人","部门","申请日期","设备总名称","附件预览","单据编号","版本","类别","基准书编号","基准书编号修订","备注","状态","签审状态","操作"],"widths":[40,100,120,120,180,160,160,150,120,150,120,120,120,120,120,220],"filters":["申请人","设备类别","状态","签审状态"],"actions":["新建","发起签审","版本变更"],"rows":[["","1","演示员甲","设备组","2026-01-10","桌面点胶机","","DEMO-S-101","1.0","生产设备","DEMO-B-101","","","待提交","无签批","编辑查看版本记录"],["","2","演示员乙","装配组","2026-01-10","装配工作台","","DEMO-S-102","1.0","生产设备","DEMO-B-102","","","已提交","签批同意","查看版本记录"],["","3","演示员丙","设备组","2026-01-10","数控车床","","DEMO-S-103","1.0","生产设备","DEMO-B-103","","","已提交","签批同意","查看版本记录"],["","4","演示员甲","装配组","2026-01-10","工业打印机","","DEMO-S-104","1.0","生产设备","DEMO-B-104","","","待提交","无签批","编辑查看版本记录"],["","5","演示员乙","设备组","2026-01-10","自动锁付机","","DEMO-S-105","1.0","生产设备","DEMO-B-105","","","已提交","签批同意","查看版本记录"],["","6","演示员丙","装配组","2026-01-10","视觉检测台","","DEMO-S-106","1.0","生产设备","DEMO-B-106","","","已提交","签批同意","查看版本记录"],["","7","演示员甲","设备组","2026-01-10","输送带","","DEMO-S-107","1.0","生产设备","DEMO-B-107","","","待提交","无签批","编辑查看版本记录"],["","8","演示员乙","装配组","2026-01-10","气密检测仪","","DEMO-S-108","1.0","生产设备","DEMO-B-108","","","已提交","签批同意","查看版本记录"],["","9","演示员丙","设备组","2026-01-10","精密压装机","","DEMO-S-109","1.0","生产设备","DEMO-B-109","","","已提交","签批同意","查看版本记录"],["","10","演示员甲","装配组","2026-01-10","自动包装机","","DEMO-S-110","1.0","生产设备","DEMO-B-110","","","待提交","无签批","编辑查看版本记录"],["","11","演示员乙","设备组","2026-01-10","热压机","","DEMO-S-111","1.0","生产设备","DEMO-B-111","","","已提交","签批同意","查看版本记录"],["","12","演示员丙","装配组","2026-01-10","冷水机","","DEMO-S-112","1.0","生产设备","DEMO-B-112","","","已提交","签批同意","查看版本记录"]]},"全部保养任务":{"title":"保养任务列表","headers":["","序号","保养人","部门","单据编号","保养类别","资产编码","设备名称","月保养日期","季保养日期","年保养日期","原铭牌资产编码","放置地点","状态","操作"],"widths":[40,100,120,120,180,120,160,160,120,120,120,120,160,220,140],"filters":["保养人","保养类别","设备名称","资产编码","状态"],"actions":["重新分配"],"rows":[["","1","演示员甲","设备组","DEMO-T-101","月","DEMO-001","桌面点胶机","2026-09-10","","","","1 号线","待保养去提醒","查看"],["","2","演示员乙","装配组","DEMO-T-102","月","DEMO-002","装配工作台","2026-09-11","","","","2 号线","已保养","查看"],["","3","演示员丙","设备组","DEMO-T-103","月","DEMO-003","数控车床","2026-09-12","","","","3 号线","已保养","查看"],["","4","演示员甲","装配组","DEMO-T-104","月","DEMO-004","工业打印机","2026-09-13","","","","1 号线","待保养去提醒","查看"],["","5","演示员乙","设备组","DEMO-T-105","月","DEMO-005","自动锁付机","2026-09-14","","","","2 号线","已保养","查看"],["","6","演示员丙","装配组","DEMO-T-106","月","DEMO-006","视觉检测台","2026-09-15","","","","3 号线","已保养","查看"],["","7","演示员甲","设备组","DEMO-T-107","月","DEMO-007","输送带","2026-09-16","","","","1 号线","待保养去提醒","查看"],["","8","演示员乙","装配组","DEMO-T-108","月","DEMO-008","气密检测仪","2026-09-17","","","","2 号线","已保养","查看"],["","9","演示员丙","设备组","DEMO-T-109","月","DEMO-009","精密压装机","2026-09-18","","","","3 号线","已保养","查看"],["","10","演示员甲","装配组","DEMO-T-110","月","DEMO-010","自动包装机","2026-09-19","","","","1 号线","待保养去提醒","查看"],["","11","演示员乙","设备组","DEMO-T-111","月","DEMO-011","热压机","2026-09-20","","","","2 号线","已保养","查看"],["","12","演示员丙","装配组","DEMO-T-112","月","DEMO-012","冷水机","2026-09-21","","","","3 号线","已保养","查看"]]},"个人保养任务":{"title":"保养任务列表","headers":["","序号","保养人","部门","单据编号","保养类别","资产编码","设备名称","月保养日期","季保养日期","年保养日期","原铭牌资产编码","放置地点","状态","操作"],"widths":[40,100,120,120,180,120,160,160,120,120,120,120,160,220,140],"filters":["保养人","保养类别","设备名称","资产编码","状态"],"actions":[],"rows":[]},"保养计划与实际达成表":{"title":"设备定期维护保养计划与实际达成表","headers":["序号","年度","部门","资产编码","设备名称","保养周期","保养计划日期","保养实际日期"],"widths":[100,120,120,160,160,120,120,120],"filters":["部门","资产编码","设备名称","保养周期","年度"],"actions":["导出"],"rows":[["1","2026","装配组","DEMO-002","装配工作台","月","2026-09-11","2026-09-11"],["2","2026","设备组","DEMO-003","数控车床","月","2026-09-12","2026-09-12"],["3","2026","设备组","DEMO-005","自动锁付机","月","2026-09-14","2026-09-14"],["4","2026","装配组","DEMO-006","视觉检测台","月","2026-09-15","2026-09-15"],["5","2026","装配组","DEMO-008","气密检测仪","月","2026-09-17","2026-09-17"],["6","2026","设备组","DEMO-009","精密压装机","月","2026-09-18","2026-09-18"],["7","2026","设备组","DEMO-011","热压机","月","2026-09-20","2026-09-20"],["8","2026","装配组","DEMO-012","冷水机","月","2026-09-21","2026-09-21"]]},"通知设置":{"title":"通知配置","headers":["序号","通知方式","通知事件","通知内容","通知人","通知时间","通知频率","状态","操作"],"widths":[100,120,120,240,120,160,160,180,200],"filters":[],"actions":[],"rows":[["1","钉钉","保养任务","请核对待处理的保养任务。","保养人","09:00:00","一次","停用","编辑删除"]]}},"detailFields":["保养人","部门","单据编号","资产编码","设备名称","保养类别","本次计划保养日期","原铭牌资产编码","放置地点","下次计划保养日期","实际保养日期","备注"],"versions":[[["1.0","无签批","演示员甲","2026-01-10 09:00:00",""]],[["1.0","签批同意","演示员乙","2026-01-10 09:00:00",""]],[["1.0","签批同意","演示员丙","2026-01-10 09:00:00",""]],[["1.0","无签批","演示员甲","2026-01-10 09:00:00",""]],[["1.0","签批同意","演示员乙","2026-01-10 09:00:00",""]],[["1.0","签批同意","演示员丙","2026-01-10 09:00:00",""]],[["1.0","无签批","演示员甲","2026-01-10 09:00:00",""]],[["1.0","签批同意","演示员乙","2026-01-10 09:00:00",""]],[["1.0","签批同意","演示员丙","2026-01-10 09:00:00",""]],[["1.0","无签批","演示员甲","2026-01-10 09:00:00",""]],[["1.0","签批同意","演示员乙","2026-01-10 09:00:00",""]],[["1.0","签批同意","演示员丙","2026-01-10 09:00:00",""]]],"details":{"DEMO-T-101":{"fields":["演示员甲","设备组","DEMO-T-101","DEMO-001","桌面点胶机","月","2026-09-10","","1 号线","","",""],"lines":[["序号","点检项目","规格值","点检类别","保养类别","下限值","上限值","说明","点检结果","判定"],["1","外观清洁情况","","判断值","月","","","","",""]]},"DEMO-T-102":{"fields":["演示员乙","装配组","DEMO-T-102","DEMO-002","装配工作台","月","2026-09-11","","2 号线","2026-10-11","2026-09-11",""],"lines":[["序号","点检项目","规格值","点检类别","保养类别","下限值","上限值","说明","点检结果","判定"],["1","外观清洁情况","","判断值","月","","","","OK","OK"]]},"DEMO-T-103":{"fields":["演示员丙","设备组","DEMO-T-103","DEMO-003","数控车床","月","2026-09-12","","3 号线","2026-10-12","2026-09-12",""],"lines":[["序号","点检项目","规格值","点检类别","保养类别","下限值","上限值","说明","点检结果","判定"],["1","外观清洁情况","","判断值","月","","","","OK","OK"]]},"DEMO-T-104":{"fields":["演示员甲","装配组","DEMO-T-104","DEMO-004","工业打印机","月","2026-09-13","","1 号线","","",""],"lines":[["序号","点检项目","规格值","点检类别","保养类别","下限值","上限值","说明","点检结果","判定"],["1","外观清洁情况","","判断值","月","","","","",""]]},"DEMO-T-105":{"fields":["演示员乙","设备组","DEMO-T-105","DEMO-005","自动锁付机","月","2026-09-14","","2 号线","2026-10-14","2026-09-14",""],"lines":[["序号","点检项目","规格值","点检类别","保养类别","下限值","上限值","说明","点检结果","判定"],["1","外观清洁情况","","判断值","月","","","","OK","OK"]]},"DEMO-T-106":{"fields":["演示员丙","装配组","DEMO-T-106","DEMO-006","视觉检测台","月","2026-09-15","","3 号线","2026-10-15","2026-09-15",""],"lines":[["序号","点检项目","规格值","点检类别","保养类别","下限值","上限值","说明","点检结果","判定"],["1","外观清洁情况","","判断值","月","","","","OK","OK"]]},"DEMO-T-107":{"fields":["演示员甲","设备组","DEMO-T-107","DEMO-007","输送带","月","2026-09-16","","1 号线","","",""],"lines":[["序号","点检项目","规格值","点检类别","保养类别","下限值","上限值","说明","点检结果","判定"],["1","外观清洁情况","","判断值","月","","","","",""]]},"DEMO-T-108":{"fields":["演示员乙","装配组","DEMO-T-108","DEMO-008","气密检测仪","月","2026-09-17","","2 号线","2026-10-17","2026-09-17",""],"lines":[["序号","点检项目","规格值","点检类别","保养类别","下限值","上限值","说明","点检结果","判定"],["1","外观清洁情况","","判断值","月","","","","OK","OK"]]},"DEMO-T-109":{"fields":["演示员丙","设备组","DEMO-T-109","DEMO-009","精密压装机","月","2026-09-18","","3 号线","2026-10-18","2026-09-18",""],"lines":[["序号","点检项目","规格值","点检类别","保养类别","下限值","上限值","说明","点检结果","判定"],["1","外观清洁情况","","判断值","月","","","","OK","OK"]]},"DEMO-T-110":{"fields":["演示员甲","装配组","DEMO-T-110","DEMO-010","自动包装机","月","2026-09-19","","1 号线","","",""],"lines":[["序号","点检项目","规格值","点检类别","保养类别","下限值","上限值","说明","点检结果","判定"],["1","外观清洁情况","","判断值","月","","","","",""]]},"DEMO-T-111":{"fields":["演示员乙","设备组","DEMO-T-111","DEMO-011","热压机","月","2026-09-20","","2 号线","2026-10-20","2026-09-20",""],"lines":[["序号","点检项目","规格值","点检类别","保养类别","下限值","上限值","说明","点检结果","判定"],["1","外观清洁情况","","判断值","月","","","","OK","OK"]]},"DEMO-T-112":{"fields":["演示员丙","装配组","DEMO-T-112","DEMO-012","冷水机","月","2026-09-21","","3 号线","2026-10-21","2026-09-21",""],"lines":[["序号","点检项目","规格值","点检类别","保养类别","下限值","上限值","说明","点检结果","判定"],["1","外观清洁情况","","判断值","月","","","","OK","OK"]]}}}</script>
+  <script>(() => {
+  'use strict';
+  const byId = id => document.getElementById(id);
+  const root = byId('dms');
+  const menu = byId('dms-menu');
+  const tabList = byId('dms-tabs');
+  const compact = window.matchMedia('(max-width: 760px)');
+  const groups = new Map();
+  const items = new Map();
+  const tabs = [];
+  let active = '';
+
+  const paths = {
+    home: 'M3.5 10 12 3l8.5 7v10H4V10m5 10v-7h6v7',
+    monitor: 'M3 4h18v13H3zM8 21l4-4 4 4M6 12l3-3 3 3 4-5 2 2',
+    users: 'M4 4h6v6H4zM4 14h6v6H4zM14 14h6v6h-6zM17 3l4 4-4 4-4-4z',
+    machine: 'M4 8V4h4m8 0h4v4m0 8v4h-4m-8 0H4v-4M8 6h8l2 5-2 6H8l-2-6zM10 11a2 2 0 1 0 4 0 2 2 0 1 0-4 0M12 13v4',
+    shield: 'M12 3 4 5v6c0 5 3 8 8 10 5-2 8-5 8-10V5zM8 11l3 3 5-5',
+    settings: 'M3 20h18M6 17h6M9 17 5 7m5-1 5 2M16 8l3-3 2 1m-5 2 3 3 2-1M3 6a3 3 0 1 0 6 0 3 3 0 1 0-6 0M7 8l5 8',
+    collapse: 'M5 5l7 7-7 7m8-14 7 7-7 7',
+    left: 'M15 5l-7 7 7 7',
+    right: 'M9 5l7 7-7 7',
+    down: 'M5 9l7 7 7-7',
+    close: 'M6 6l12 12M6 18 18 6',
+    fullscreen: 'M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5M4 4l5 5m6 6 5 5M4 20l5-5m6-6 5-5',
+    restore: 'M9 4v5H4m11-5v5h5M4 15h5v5m6 0v-5h5M4 4l5 5m6 6 5 5M4 20l5-5m6-6 5-5',
+    database: 'M4 6a8 3 0 1 0 16 0 8 3 0 1 0-16 0v12a8 3 0 0 0 16 0V6M4 12a8 3 0 0 0 16 0',
+    scan: 'M2 8V3h5m10 0h5v5M2 16v5h5m10 0h5v-5M6 7h4v4H6zm8 0h4v4h-4zm-8 7h4v4H6zm8 0h2v2h2v2m-4 0h.1',
+    help: 'M2 12a10 10 0 1 0 20 0 10 10 0 1 0-20 0M9 9a3 3 0 1 1 4 2.8c-1 .4-1 1.2-1 2.2m0 3h.01'
+  };
+  function drawIcon(node, name) {
+    const ns = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(ns, 'svg');
+    const path = document.createElementNS(ns, 'path');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('aria-hidden', 'true');
+    svg.setAttribute('class', 'dms-icon');
+    path.setAttribute('d', paths[name]);
+    svg.append(path);
+    node.replaceChildren(svg);
+  }
+  root.querySelectorAll('[data-icon]').forEach(el => drawIcon(el, el.dataset.icon));
+
+  function makeButton(label, className) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.title = label;
+    button.className = className;
+    button.setAttribute('aria-label', label);
+    return button;
+  }
+  function navigate(name) {
+    document.dispatchEvent(new CustomEvent('navigate', {detail: name}));
+  }
+  function expand(name, open) {
+    const group = groups.get(name);
+    group.button.setAttribute('aria-expanded', String(open));
+    group.children.hidden = !open;
+  }
+  function buildMenu(parent, entries, ancestors = []) {
+    for (const entry of entries) {
+      const [name, icon, children] = typeof entry === 'string' ? [entry] : entry;
+      const button = makeButton(name, 'menu-item depth-' + ancestors.length);
+      if (icon) drawIcon(button, icon);
+      const label = document.createElement('span');
+      label.textContent = name;
+      button.append(label);
+      parent.append(button);
+      items.set(name, {button, ancestors});
+      if (!children) {
+        button.addEventListener('click', () => navigate(name));
+        continue;
+      }
+      const arrow = document.createElement('i');
+      drawIcon(arrow, 'down');
+      button.append(arrow);
+      const submenu = document.createElement('div');
+      submenu.id = 'menu-group-' + groups.size;
+      button.setAttribute('aria-controls', submenu.id);
+      groups.set(name, {button, children: submenu});
+      parent.append(submenu);
+      buildMenu(submenu, children, [...ancestors, name]);
+      expand(name, false);
+      button.addEventListener('click', () => {
+        const show = root.classList.contains('collapsed') || submenu.hidden;
+        if (root.classList.contains('collapsed')) toggle(true);
+        expand(name, show);
+      });
+    }
+  }
+  buildMenu(menu, [
+    ['主页', 'monitor'],
+    ['权限管理', 'users', ['用户管理', '角色管理', '菜单管理']],
+    ['设备管理', 'machine', ['设备台账']],
+    ['设备保养', 'shield', ['保养基准书', ['保养任务', null, ['全部保养任务', '个人保养任务']], '保养计划与实际达成表']],
+    ['系统设置', 'settings', ['通知设置']]
+  ]);
+  root.querySelectorAll('[data-nav]').forEach(el => {
+    el.addEventListener('click', () => navigate(el.dataset.nav));
+  });
+  byId('data-manage').addEventListener('click', () => navigate('数据管理'));
+
+  function renderTabs() {
+    tabList.replaceChildren();
+    for (const name of tabs) {
+      const wrap = document.createElement('div');
+      wrap.className = 'dms-tab' + (active === name ? ' current' : '');
+      const tab = makeButton(name, 'tab-name');
+      tab.textContent = name;
+      tab.setAttribute('role', 'tab');
+      tab.setAttribute('aria-selected', String(active === name));
+      tab.setAttribute('aria-controls', 'content');
+      tab.addEventListener('click', () => navigate(name));
+      wrap.append(tab);
+      if (tabs.length > 1) {
+        const close = makeButton('关闭' + name, 'tab-close');
+        drawIcon(close, 'close');
+        close.addEventListener('click', () => {
+          const index = tabs.indexOf(name);
+          if (active === name) navigate(tabs[index - 1] || tabs[index + 1]);
+          if (active === name) return;
+          tabs.splice(index, 1);
+          renderTabs();
+        });
+        wrap.append(close);
+      }
+      tabList.append(wrap);
+    }
+    tabList.querySelector('.current')?.scrollIntoView({block: 'nearest', inline: 'nearest'});
+  }
+  byId('tab-prev').addEventListener('click', () => tabList.scrollBy({left: -240, behavior: 'smooth'}));
+  byId('tab-next').addEventListener('click', () => tabList.scrollBy({left: 240, behavior: 'smooth'}));
+  function activate(name) {
+    active = name;
+    const ancestors = items.get(name)?.ancestors || [];
+    for (const [key, {button}] of items) {
+      button.classList.toggle('selected', key === name);
+      button.classList.toggle('branch', ancestors.includes(key));
+      if (key === name) button.setAttribute('aria-current', 'page');
+      else button.removeAttribute('aria-current');
+    }
+    for (const key of groups.keys()) expand(key, ancestors.includes(key));
+    if (!tabs.includes(name)) tabs.push(name);
+    renderTabs();
+    if (compact.matches) toggle(false);
+    byId('content').scrollTop = 0;
+    document.title = 'DMS · ' + name;
+  }
+  function toggle(expanded) {
+    const open = expanded ?? (compact.matches ? !root.classList.contains('mobile-open') : root.classList.contains('collapsed'));
+    root.classList.toggle('collapsed', !compact.matches && !open);
+    root.classList.toggle('mobile-open', compact.matches && open);
+    const button = byId('nav-toggle');
+    button.setAttribute('aria-expanded', String(open));
+    button.title = open ? '收起菜单' : '展开菜单';
+    button.setAttribute('aria-label', button.title);
+  }
+  byId('nav-toggle').addEventListener('click', () => toggle());
+  byId('side-cover').addEventListener('click', () => toggle(false));
+  compact.addEventListener('change', () => toggle(!compact.matches));
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && root.classList.contains('mobile-open')) toggle(false);
+  });
+  const full = byId('dms-full');
+  full.hidden = !document.fullscreenEnabled;
+  full.addEventListener('click', async () => {
+    try {
+      if (document.fullscreenElement) await document.exitFullscreen();
+      else await document.documentElement.requestFullscreen();
+    } catch {
+      full.hidden = true;
+    }
+  });
+  document.addEventListener('fullscreenchange', () => {
+    const isFull = !!document.fullscreenElement;
+    drawIcon(full, isFull ? 'restore' : 'fullscreen');
+    full.title = isFull ? '退出全屏' : '进入全屏';
+    full.setAttribute('aria-label', full.title);
+  });
+  function showUser(company, user, dept) {
+    byId('dms-company').textContent = company || '演示组织';
+    byId('dms-user').textContent = user || '演示用户';
+    byId('dms-dept').textContent = dept || '设备管理';
+    byId('dms-avatar').textContent = byId('dms-user').textContent.slice(0, 1);
+    byId('dms-avatar').title = byId('dms-user').textContent;
+  }
+  window.shell = {
+    activate, showUser, toggle,
+    get active() { return active; },
+    get tabs() { return tabs.slice(); }
+  };
+  toggle(!compact.matches);
+  activate('设备台账');
+})();
+</script>
+  <script>(() => {
+  'use strict';
+  const states = new Map();
+  const selectNames = new Set(['保管人', '状态', '使用状态', '设备类型', '类别', '设备类别', '签审状态', '保养类别', '保养周期']);
+  const aliases = {
+    资产ID: ['资产编码', '设备编码'],
+    资产编码: ['资产ID', '设备编码'],
+    供应商: ['供应商名称', '供应商全称'],
+    设备名称: ['设备总名称', '资产名称'],
+    设备总名称: ['设备名称', '资产名称'],
+    线体: ['所属线体', '生产线体', '产线'],
+    部门: ['所属部门', '使用部门', '部门名称'],
+    设备类型: ['资产类型', '设备类别', '类别'],
+    设备类别: ['类别', '设备类型', '资产类型'],
+    类别: ['设备类别', '设备类型', '资产类型'],
+    创建日期: ['创建时间', '制单日期'],
+    采购日期: ['采购时间', '购入日期'],
+    保养人: ['保养人员', '保养人姓名'],
+    保养类别: ['保养类型', '类别'],
+    保养周期: ['周期', '保养类别'],
+    年度: ['年份', '计划年度', '年'],
+    状态: ['使用状态', '任务状态', '签审状态', '单据状态'],
+    签审状态: ['审批状态', '审核状态', '状态']
+  };
+  const text = value => String(value ?? '').trim();
+  const key = value => text(value).normalize('NFKC').toLowerCase().replace(/\s/g, '');
+  function element(tag, className, label) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (label !== undefined) node.textContent = label;
+    return node;
+  }
+  function button(label, className, callback) {
+    const node = element('button', className, label);
+    node.type = 'button';
+    node.addEventListener('click', callback);
+    return node;
+  }
+  function columnFor(label, headers) {
+    const keys = headers.map(key);
+    for (const candidate of [label, ...(aliases[label] || [])]) {
+      const index = keys.indexOf(key(candidate));
+      if (index !== -1) return index;
+    }
+    return -1;
+  }
+  function statusValue(value) {
+    return text(value).replace(/\s*去提醒$/, '').replace(/^(停用|启用)\s+\1$/, '$1');
+  }
+  function dateValue(value) {
+    const match = text(value).match(/(\d{4})[-./年](\d{1,2})[-./月](\d{1,2})/);
+    return match ? [match[1], match[2].padStart(2, '0'), match[3].padStart(2, '0')].join('-') : '';
+  }
+  function filterSpec(label, name, grid) {
+    const column = columnFor(label, grid.headers);
+    const get = row => label.endsWith('状态') ? statusValue(row[column]) : text(row[column]);
+    const dropdown = selectNames.has(label) || (label === '部门' && name === '设备台账');
+    const isDate = /日期$|时间$/.test(label);
+    const values = dropdown ? [...new Set(grid.rows.map(get).filter(Boolean))] : [];
+    return {label, column, get, dropdown, isDate, values};
+  }
+  function filterControl(spec, draft) {
+    const {label, isDate, dropdown, values} = spec;
+    const field = element('label', 'field');
+    field.append(element('span', '', label));
+    if (isDate) {
+      const range = element('div', 'date-range');
+      for (const [part, suffix] of ['起始', '截止'].entries()) {
+        const date = element('input');
+        date.type = 'date';
+        date.value = draft[label]?.[part] || '';
+        date.setAttribute('aria-label', label + suffix);
+        date.addEventListener('input', () => {
+          draft[label] ||= ['', ''];
+          draft[label][part] = date.value;
+        });
+        if (part) range.append(element('span', 'muted', '至'));
+        range.append(date);
+      }
+      field.append(range);
+    } else {
+      const control = element(dropdown ? 'select' : 'input');
+      control.setAttribute('aria-label', label);
+      if (dropdown) {
+        control.add(new Option('请选择', ''));
+        for (const value of values) control.add(new Option(value, value));
+      } else {
+        control.placeholder = label;
+        control.autocomplete = 'off';
+      }
+      control.value = draft[label] || '';
+      control.addEventListener(dropdown ? 'change' : 'input', () => { draft[label] = control.value; });
+      field.append(control);
+    }
+    return field;
+  }
+  function filterRows(rows, specs, query) {
+    const rules = specs.filter(spec => Object.hasOwn(query, spec.label));
+    const matching = [];
+    rows.forEach((row, index) => {
+      const matches = rules.every(spec => {
+        const expected = query[spec.label];
+        const actual = spec.get(row);
+        if (spec.isDate) {
+          const day = dateValue(actual);
+          return day && (!expected[0] || day >= expected[0]) && (!expected[1] || day <= expected[1]);
+        }
+        return spec.dropdown ? actual === expected : key(actual).includes(key(expected));
+      });
+      if (matches) matching.push(index);
+    });
+    return matching;
+  }
+  function actionLabels(value) {
+    const actions = text(value).replace(/\s/g, '');
+    const parts = actions.match(/版本记录|去提醒|重新分配|编辑|查看|详情|删除|启用|禁用|保养|审批|复制|打印/g) || [];
+    if (actions && parts.join('') !== actions) return [text(value)];
+    return parts;
+  }
+  function pager(state, total, redraw) {
+    const bar = element('div', 'pager');
+    const pages = Math.max(1, Math.ceil(total / state.size));
+    const go = page => {
+      state.page = Math.min(pages, Math.max(1, page));
+      state.selected = null;
+      state.top = 0;
+      redraw();
+    };
+    bar.append(element('span', 'page-total', '共 ' + total + ' 条'));
+    function pageButton(label, page, title, disabled = false) {
+      const node = button(label, '', () => go(page));
+      node.disabled = disabled;
+      node.setAttribute('aria-label', title);
+      if (title === '第 ' + state.page + ' 页') {
+        node.className = 'active';
+        node.setAttribute('aria-current', 'page');
+      }
+      bar.append(node);
+    }
+    pageButton('‹', state.page - 1, '上一页', state.page === 1);
+    const left = Math.max(2, Math.min(state.page - 1, pages - 3));
+    const right = Math.min(pages - 1, Math.max(4, state.page + 1));
+    for (let page = 1; page <= pages; page++) {
+      if (pages > 7 && page > 1 && page < pages && (page < left || page > right)) {
+        if (page === 2) pageButton('…', state.page - 5, '向前五页');
+        if (page === pages - 1) pageButton('…', state.page + 5, '向后五页');
+        continue;
+      }
+      pageButton(page, page, '第 ' + page + ' 页');
+    }
+    pageButton('›', state.page + 1, '下一页', state.page >= pages);
+    const size = element('select');
+    size.setAttribute('aria-label', '每页条数');
+    for (const count of [10, 20, 50, 100]) size.add(new Option(count + ' 条/页', count));
+    size.value = String(state.size);
+    size.addEventListener('change', () => { state.size = Number(size.value); go(1); });
+    const jump = element('input');
+    jump.type = 'number';
+    jump.min = '1';
+    jump.max = String(pages);
+    jump.setAttribute('aria-label', '前往页码');
+    jump.addEventListener('keydown', event => {
+      if (event.key === 'Enter' && Number.isInteger(jump.valueAsNumber)) go(jump.valueAsNumber);
+    });
+    bar.append(size, element('span', '', '前往'), jump);
+    return bar;
+  }
+
+  function renderList(name, grid, hooks) {
+    const content = document.getElementById('content');
+    if (!states.has(name)) {
+      states.set(name, {draft: {}, query: {}, collapsed: false, page: 1, size: 50, selected: null, top: 0, left: 0});
+    }
+    const state = states.get(name);
+    const specs = (grid.filters || []).map(label => filterSpec(label, name, grid));
+    const panel = element('section', 'panel list-panel');
+    const form = element('form', 'filters');
+    const toolbar = element('div', 'toolbar');
+    const wrap = element('div', 'table-wrap');
+    let matches = filterRows(grid.rows, specs, state.query);
+    let pageBar;
+    function readScroll() {
+      state.top = wrap.scrollTop;
+      state.left = wrap.scrollLeft;
+    }
+    function action(label, index) {
+      readScroll();
+      hooks.action(label, index);
+    }
+    function search(event) {
+      event.preventDefault();
+      const query = {};
+      for (const {label, isDate, column} of specs) {
+        const value = state.draft[label];
+        if (isDate ? !value?.some(Boolean) : !text(value)) continue;
+        if (column < 0) return hooks.toast('当前快照未采集“' + label + '”字段');
+        if (isDate && value[0] && value[1] && value[1] < value[0]) return hooks.toast('请核对' + label + '的起止日期');
+        query[label] = isDate ? value.slice() : value;
+      }
+      state.query = query;
+      state.page = 1;
+      state.selected = null;
+      state.top = state.left = 0;
+      matches = filterRows(grid.rows, specs, query);
+      draw();
+    }
+    if (specs.length) {
+      for (const spec of specs) form.append(filterControl(spec, state.draft));
+      const actions = element('div', 'actions');
+      const submit = element('button', 'primary', '搜索');
+      submit.type = 'submit';
+      actions.append(submit, button('重置', '', () => {
+        Object.assign(state, {query: {}, draft: {}, page: 1, selected: null, top: 0, left: 0});
+        renderList(name, grid, hooks);
+      }));
+      if (specs.length > 2) {
+        const toggle = button('', 'filter-fold', () => {
+          state.collapsed = !state.collapsed;
+          syncExpand();
+        });
+        function syncExpand() {
+          form.classList.toggle('folded', state.collapsed);
+          toggle.title = state.collapsed ? '展开' : '收起';
+          toggle.setAttribute('aria-label', toggle.title + '筛选条件');
+          toggle.setAttribute('aria-expanded', String(!state.collapsed));
+        }
+        syncExpand();
+        actions.append(toggle);
+      }
+      form.append(actions);
+      form.addEventListener('submit', search);
+      panel.append(form);
+    }
+    const controls = element('div', 'actions');
+    for (const label of grid.actions || []) {
+      controls.append(button(label, 'primary', () => {
+        if (label.includes('导出')) return hooks.export(matches.map(i => grid.rows[i]));
+        if (label === '重新分配' && state.selected === null) return hooks.toast('请先选择一条保养任务');
+        if (['发起签审', '版本变更'].includes(label) && state.selected === null) return hooks.toast('请先选择一份保养基准书');
+        action(label, /新建|新增|添加|导入/.test(label) ? null : state.selected);
+      }));
+    }
+    toolbar.append(element('span', '', grid.title || name), controls);
+    panel.append(toolbar, wrap);
+    content.replaceChildren(panel);
+    wrap.addEventListener('scroll', readScroll, {passive: true});
+
+    const columns = grid.headers.map((label, index) => {
+      const operation = label === '操作';
+      const radio = !label && index === 0;
+      const size = Number(grid.widths?.[index]) || (radio ? 40 : 150);
+      let width = size;
+      if (operation) {
+        const maxActions = Math.max(0, ...grid.rows.map(row => actionLabels(row[index]).length));
+        width = Math.max(width, 24 + 64 * maxActions + (maxActions >= 2 ? 24 : 0));
+      }
+      return {label, width, operation, radio, index};
+    });
+    const table = element('table', 'dms-grid');
+    table.setAttribute('aria-label', grid.title || name);
+    table.style.minWidth = columns.reduce((sum, col) => sum + col.width, 0) + 'px';
+    const group = element('colgroup');
+    const heading = table.createTHead().insertRow();
+    for (const column of columns) {
+      const col = element('col');
+      col.style.width = column.width + 'px';
+      group.append(col);
+      const header = element('th', column.operation ? 'fixed-right' : '', column.label);
+      header.scope = 'col';
+      heading.append(header);
+    }
+    table.prepend(group);
+    const body = table.createTBody();
+    wrap.append(table);
+
+    function renderCell(tr, column, rowIndex, position) {
+      const cell = tr.insertCell();
+      const value = text(grid.rows[rowIndex][column.index]);
+      if (column.radio) {
+        const radio = element('input');
+        radio.type = 'radio';
+        radio.name = 'dms-list-row';
+        radio.checked = rowIndex === state.selected;
+        radio.setAttribute('aria-label', '选择第 ' + (position + 1) + ' 行');
+        radio.addEventListener('change', () => {
+          state.selected = rowIndex;
+          body.querySelector('.selected')?.classList.remove('selected');
+          tr.classList.add('selected');
+        });
+        cell.className = 'center';
+        cell.append(radio);
+      } else if (column.operation) {
+        cell.className = 'fixed-right row-actions';
+        for (const label of actionLabels(value)) {
+          cell.append(button(label, 'small primary', () => action(label, rowIndex)));
+        }
+      } else if (column.label === '序号') {
+        cell.textContent = position + 1;
+      } else if (column.label === '设备总名称' && value) {
+        cell.append(button(value, 'link device-name', () => action('查看', rowIndex)));
+        cell.title = value;
+      } else if (name === '通知设置' && column.label === '状态') {
+        const status = statusValue(value);
+        cell.append(element('span', 'notice-state' + (status === '启用' ? ' enabled' : ''), status));
+      } else if (column.label.endsWith('状态') && /^(待保养|已保养)/.test(value)) {
+        const status = statusValue(value);
+        cell.append(element('span', 'maintenance-state ' + (status === '已保养' ? 'done' : 'waiting'), status));
+        if (value.endsWith('去提醒')) cell.append(button('去提醒', 'link reminder', () => action('去提醒', rowIndex)));
+      } else {
+        cell.textContent = value;
+        if (value) cell.title = value;
+      }
+    }
+    function draw() {
+      body.replaceChildren();
+      state.page = Math.max(1, Math.min(state.page, Math.ceil(matches.length / state.size)));
+      const start = (state.page - 1) * state.size;
+      const current = matches.slice(start, start + state.size);
+      current.forEach((rowIndex, position) => {
+        const tr = body.insertRow();
+        if (rowIndex === state.selected) tr.classList.add('selected');
+        for (const col of columns) renderCell(tr, col, rowIndex, position);
+      });
+      if (!current.length) {
+        const cell = body.insertRow().insertCell();
+        cell.className = 'empty';
+        cell.colSpan = columns.length;
+        cell.textContent = '暂无数据';
+      }
+      pageBar?.remove();
+      pageBar = pager(state, matches.length, draw);
+      panel.append(pageBar);
+      wrap.scrollLeft = state.left;
+      wrap.scrollTop = state.top;
+    }
+    draw();
+  }
+  window.renderList = renderList;
+  window.resetLists = () => states.clear();
+})();
+
+(() => {
+  'use strict';
+  const standard = '保养基准书';
+  const ledger = '设备台账';
+  const notices = '通知设置';
+  const unavailable = '未采集';
+  let dirtyForm = null;
+
+  function el(tag, className, value) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (value !== undefined) node.textContent = value;
+    return node;
+  }
+  function button(label, className, run) {
+    const control = el('button', className, label);
+    control.type = 'button';
+    control.addEventListener('click', run);
+    return control;
+  }
+  function canLeave() {
+    if (dirtyForm?.isConnected && !window.confirm('当前修改尚未保存，确定放弃修改并离开？')) return false;
+    dirtyForm = null;
+    return true;
+  }
+  document.addEventListener('navigate', event => {
+    if (['操作文档', 'PDA', '数据管理'].includes(event.detail)) return;
+    if (!canLeave()) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+    }
+  }, true);
+  window.addEventListener('beforeunload', event => {
+    if (!dirtyForm?.isConnected) return;
+    event.preventDefault();
+    event.returnValue = '';
+  });
+
+  function detailPage(title, context, save) {
+    const panel = el('section', 'panel detail dms-detail');
+    const heading = el('div', 'page-title');
+    heading.append(el('span', '', title));
+    if (save) heading.append(el('small', 'muted', '修改仅保留在当前离线页面'));
+    const body = el('div', 'detail-body');
+    const footer = el('div', 'footer');
+    footer.append(button(save ? '取消' : '返回', '', () => {
+      if (canLeave()) context.refresh();
+    }));
+    if (save) {
+      const markDirty = () => { dirtyForm = panel; };
+      panel.addEventListener('input', markDirty);
+      panel.addEventListener('change', markDirty);
+      footer.append(button('保存', 'primary', () => {
+        const invalid = body.querySelector(':invalid');
+        if (invalid) return invalid.reportValidity();
+        if (!save()) return;
+        dirtyForm = null;
+        context.refresh();
+        context.toast('已保存到本次离线演示');
+      }));
+    }
+    panel.append(heading, body, footer);
+    document.getElementById('content').replaceChildren(panel);
+    return body;
+  }
+  function section(body, title) {
+    const box = el('div', 'detail-grid');
+    if (title) body.append(el('div', 'section-title', title));
+    body.append(box);
+    return box;
+  }
+  function field(box, label, value, options = {}) {
+    const {edit, choices, required, type = 'text'} = options;
+    const wrap = el('label', 'field');
+    const caption = el('span', '', label);
+    const input = el(choices ? 'select' : ['备注', '通知内容'].includes(label) ? 'textarea' : 'input');
+    if (choices) {
+      input.add(new Option('请选择', ''));
+      for (const choice of new Set([value, ...choices])) {
+        if (choice) input.add(new Option(choice, choice));
+      }
+    } else if (input.tagName === 'INPUT') {
+      input.type = type;
+      if (type === 'time') input.step = '1';
+    }
+    input.value = value ?? unavailable;
+    input.setAttribute('aria-label', label);
+    if (required) {
+      input.required = true;
+      caption.classList.add('required');
+    }
+    if (!edit) {
+      input.readOnly = true;
+      input.title = input.value;
+      if (choices) input.disabled = true;
+    } else if (!choices) {
+      input.placeholder = '请输入' + label;
+    }
+    wrap.append(caption, input);
+    box.append(wrap);
+    return input;
+  }
+  function readTable(title, headers, rows, missingText) {
+    const block = el('section', 'subpanel');
+    block.append(el('div', 'page-title', title));
+    if (!rows.length) {
+      block.append(el('div', 'detail-note', missingText || unavailable));
+      return block;
+    }
+    const wrap = el('div', 'table-wrap');
+    const table = el('table', 'detail-table');
+    table.setAttribute('aria-label', title);
+    table.style.minWidth = Math.max(480, headers.length * 112) + 'px';
+    const head = table.createTHead().insertRow();
+    for (const label of headers) {
+      const th = el('th', '', label);
+      if (label === '序号') th.style.width = '72px';
+      if (label === '点检项目') th.style.width = '24%';
+      if (label === '修改时间') th.style.width = '26%';
+      head.append(th);
+    }
+    const body = table.createTBody();
+    for (const row of rows) {
+      const tr = body.insertRow();
+      headers.forEach((label, i) => {
+        const cell = tr.insertCell();
+        cell.textContent = row[i] ?? unavailable;
+        cell.title = cell.textContent;
+        if (['点检项目', '说明', '点检结果'].includes(label)) cell.className = 'wrap-value';
+      });
+    }
+    wrap.append(table);
+    block.append(wrap);
+    return block;
+  }
+  function taskDetail(grid, row, context) {
+    const {data} = context;
+    const number = row[grid.headers.indexOf('单据编号')];
+    const detail = data.details?.[number];
+    const body = detailPage('设备保养任务', context);
+    const fields = section(body, '基本信息');
+    data.detailFields.forEach((label, i) => {
+      const fallback = row[grid.headers.indexOf(label)];
+      field(fields, label, detail?.fields?.[i] ?? fallback ?? unavailable);
+    });
+    const [headers = [], ...lines] = detail?.lines || [];
+    body.append(readTable('点检明细', headers, lines, detail?.lines?.length ? '暂无数据' : '该任务的点检明细未采集'));
+  }
+  function versionsBlock(data, index) {
+    const versions = data.versions?.[index] || [];
+    const rows = versions.map(row => [...row.slice(0, 4), unavailable]);
+    return readTable('版本记录', ['版本', '签审状态', '修改者', '修改时间', '基准书文件'], rows, '该基准书的版本记录未采集');
+  }
+  function showStandard(grid, row, index, context) {
+    const body = detailPage('查看保养基准书', context);
+    const fields = section(body, '基本信息');
+    grid.headers.forEach((label, i) => {
+      if (!label || ['序号', '附件预览', '操作'].includes(label)) return;
+      field(fields, label, row[i]);
+    });
+    body.append(el('p', 'detail-note', '附件预览　基准书原始工作簿未采集。'));
+    body.append(versionsBlock(context.data, index));
+  }
+
+  const choicesFor = (grid, label) => {
+    const index = grid.headers.indexOf(label);
+    return [...new Set(grid.rows.map(row => row[index]).filter(Boolean))];
+  };
+  function nextVersion(current) {
+    return /^\d+(\.\d+)*$/.test(current) ? current.replace(/\d+$/, n => String(Number(n) + 1)) : '';
+  }
+  function localTime() {
+    const now = new Date();
+    const pad = n => String(n).padStart(2, '0');
+    return [now.getFullYear(), pad(now.getMonth() + 1), pad(now.getDate())].join('-') + ' ' +
+      [pad(now.getHours()), pad(now.getMinutes()), pad(now.getSeconds())].join(':');
+  }
+  function editPage(name, label, index, context) {
+    const {data, toast} = context;
+    const grid = data.grids[name];
+    const {rows, headers} = grid;
+    const create = ['新建', '新增', '添加'].includes(label);
+    const revise = label === '版本变更';
+    const original = create ? headers.map(() => '') : rows[index];
+    const fields = new Map();
+    const initial = new Map();
+    const get = key => original[headers.indexOf(key)];
+    const defaults = {};
+    const locked = new Set(['创建时间', '状态', '签审状态']);
+    const required = new Set();
+    if (name === ledger) {
+      for (const key of ['资产ID', '公司', '资产类型']) locked.add(key);
+      required.add('设备名称');
+    } else if (name === standard) {
+      required.add('设备总名称');
+      required.add('版本');
+      if (create) {
+        Object.assign(defaults, {申请日期: localTime().slice(0, 10), 版本: '1.0', 状态: '待提交', 签审状态: '无签批'});
+        required.add('单据编号');
+        required.add('基准书编号');
+      } else {
+        locked.add('单据编号');
+        locked.add('基准书编号');
+        if (revise) Object.assign(defaults, {版本: nextVersion(get('版本')), 状态: '待提交', 签审状态: '无签批'});
+        else locked.add('版本');
+      }
+    } else {
+      locked.delete('状态');
+      for (const key of ['通知方式', '通知事件', '通知内容', '通知时间']) required.add(key);
+      if (create) defaults.状态 = '停用';
+    }
+    const body = detailPage(label + name, context, save);
+    const basic = section(body, '基本信息');
+    const maintenance = name === ledger ? section(body, '保养信息') : null;
+    for (const [i, key] of headers.entries()) {
+      if (!key || ['序号', '附件预览', '操作'].includes(key)) continue;
+      const edit = !locked.has(key);
+      const options = {edit, required: edit && required.has(key)};
+      let value = defaults[key] ?? original[i] ?? '';
+      if (key === '状态' && name === notices) {
+        value = value.split(/\s/)[0];
+        options.choices = ['启用', '停用'];
+      }
+      if (edit && ['使用状态', '重要程度', '设备类型', '类别', '通知方式', '通知事件', '通知频率'].includes(key)) {
+        const choices = choicesFor(grid, key);
+        if (choices.length) options.choices = choices;
+      }
+      if (edit && key.endsWith('日期') && (!value || /^\d{4}-\d\d-\d\d$/.test(value))) options.type = 'date';
+      if (key === '通知时间') options.type = 'time';
+      const group = maintenance && i >= headers.indexOf('保养者') ? maintenance : basic;
+      const input = field(group, key, value, options);
+      fields.set(key, input);
+      initial.set(key, input.value);
+    }
+    if (name === standard) body.append(el('p', 'detail-note', '本地演示仅维护基准书信息和版本记录，工作簿未采集。'));
+
+    function save() {
+      const result = original.slice();
+      const set = (key, value) => {
+        const i = headers.indexOf(key);
+        if (i >= 0) result[i] = value;
+      };
+      const valueOf = key => result[headers.indexOf(key)];
+      for (const [key, control] of fields) {
+        const value = control.value.trim();
+        if (control.required && !value) {
+          control.focus();
+          toast('请填写' + key);
+          return false;
+        }
+        if (control.value !== initial.get(key) || Object.hasOwn(defaults, key)) set(key, value);
+      }
+      if (name === standard) {
+        const version = valueOf('版本');
+        if (create && rows.some(row => row[headers.indexOf('单据编号')] === valueOf('单据编号'))) {
+          toast('单据编号已存在');
+          return false;
+        }
+        const versions = create ? [] : (data.versions?.[index] || []).slice();
+        if (revise && (version === get('版本') || versions.some(v => v[0] === version))) {
+          toast('请填写新的版本号');
+          return false;
+        }
+        if (create || revise) {
+          set('操作', '编辑查看版本记录');
+          versions.unshift([version, '无签批', '本地演示', localTime(), '']);
+          data.versions ||= [];
+          data.versions[create ? rows.length : index] = versions;
+        }
+      }
+      if (create) {
+        set('序号', String(rows.length + 1));
+        if (name === notices) set('操作', '编辑删除');
+        rows.push(result);
+      } else rows[index] = result;
+      return true;
+    }
+  }
+
+  function reviewStandard(grid, row, index, context) {
+    const status = grid.headers.indexOf('签审状态');
+    if (['签批中', '签批同意'].includes(row[status])) return context.toast('当前基准书已' + (row[status] === '签批中' ? '在签批中' : '签批同意'));
+    const number = row[grid.headers.indexOf('单据编号')];
+    const message = el('p', '', '将 ' + number + ' 标为“签批中”。本次演示仅更新离线状态。');
+    context.modal('发起签审', message, [{label: '取消'}, {label: '模拟发起', primary: true, run() {
+      row[grid.headers.indexOf('状态')] = '已提交';
+      row[status] = '签批中';
+      row[grid.headers.indexOf('操作')] = '查看版本记录';
+      const version = row[grid.headers.indexOf('版本')];
+      const record = context.data.versions?.[index]?.find(item => item[0] === version);
+      if (record) record[1] = '签批中';
+      context.refresh();
+      queueMicrotask(() => context.toast('已在离线页面发起签审'));
+    }}]);
+  }
+  function taskAction(label, grid, row, context) {
+    const person = grid.headers.indexOf('保养人');
+    const number = row[grid.headers.indexOf('单据编号')];
+    const device = row[grid.headers.indexOf('设备名称')];
+    const message = el('div');
+    message.append(el('p', '', '单据编号　' + number), el('p', '', '设备名称　' + device), el('p', '', '保养人　　' + row[person]));
+    if (label === '去提醒') {
+      message.append(el('p', 'detail-note', '离线预览，消息不会发送给保养人。'));
+      return context.modal('保养提醒预览', message, [{label: '关闭', primary: true}]);
+    }
+    if (row[grid.headers.indexOf('状态')] === '已保养') return context.toast('该任务已保养');
+    const options = choicesFor(grid, '保养人').filter(name => name !== row[person]);
+    const select = field(message, '新保养人', '', {edit: true, choices: options, required: true});
+    context.modal('重新分配', message, [{label: '取消'}, {label: '确认分配', primary: true, run() {
+      if (!select.reportValidity()) return false;
+      row[person] = select.value;
+      const detail = context.data.details?.[number];
+      const fieldIndex = context.data.detailFields.indexOf('保养人');
+      if (detail?.fields && fieldIndex >= 0) detail.fields[fieldIndex] = select.value;
+      context.refresh();
+      queueMicrotask(() => context.toast('已在本地重新分配'));
+    }}]);
+  }
+  window.dmsAction = (name, label, index, context) => {
+    const grid = context.data.grids[name];
+    const row = grid?.rows[index];
+    if (!row && !['新建', '新增', '添加'].includes(label)) return context.toast('请先选择一条记录');
+    if (name.endsWith('保养任务')) {
+      if (label === '查看') return taskDetail(grid, row, context);
+      if (['去提醒', '重新分配'].includes(label)) return taskAction(label, grid, row, context);
+    }
+    if (name === standard) {
+      if (label === '查看') return showStandard(grid, row, index, context);
+      if (label === '版本记录') return context.modal('基准书版本记录', versionsBlock(context.data, index), [{label: '关闭', primary: true}]);
+      if (label === '发起签审') return reviewStandard(grid, row, index, context);
+    }
+    if (name === notices && label === '删除') {
+      const message = el('p', '', '确定从本次离线演示中删除“' + row[grid.headers.indexOf('通知事件')] + '”的通知设置？');
+      return context.modal('删除通知设置', message, [{label: '取消'}, {label: '确认删除', primary: true, run() {
+        grid.rows.splice(index, 1);
+        context.refresh();
+        queueMicrotask(() => context.toast('已从本次演示中删除'));
+      }}]);
+    }
+    if ([standard, ledger, notices].includes(name) && ['编辑', '新建', '新增', '添加', '版本变更'].includes(label)) {
+      return editPage(name, label, index, context);
+    }
+    context.toast('该操作的详细信息未采集');
+  };
+})();
+
+(() => {
+  'use strict';
+  const original = JSON.parse(document.getElementById('snapshot').textContent);
+  const content = document.getElementById('content');
+  let data = structuredClone(original);
+  let active = '设备台账';
+  const byName = name => data.grids[name];
+
+  function el(tag, text, cls) {
+    const node = document.createElement(tag);
+    if (text != null) node.textContent = text;
+    if (cls) node.className = cls;
+    return node;
+  }
+  function button(text, run, cls) {
+    const node = el('button', text, cls);
+    node.type = 'button';
+    node.onclick = run;
+    return node;
+  }
+  function toast(text) {
+    document.querySelectorAll('.toast').forEach(node => node.remove());
+    const node = el('div', text, 'toast');
+    node.setAttribute('role', 'status');
+    (document.querySelector('dialog[open]') || document.body).append(node);
+    setTimeout(() => node.remove(), 3000);
+  }
+  function modal(title, body, actions = []) {
+    const dialog = el('dialog', null, 'modal');
+    const head = el('div', null, 'modal-head');
+    const close = button('×', () => dialog.close(), 'link');
+    close.setAttribute('aria-label', '关闭');
+    head.append(el('span', title), close);
+    const inner = el('div', null, 'modal-body');
+    inner.append(body);
+    const foot = el('div', null, 'modal-foot');
+    for (const act of actions) {
+      foot.append(button(act.label, () => {
+        if (act.run?.() !== false) dialog.close();
+      }, act.primary ? 'primary' : ''));
+    }
+    dialog.append(head, inner);
+    if (actions.length) dialog.append(foot);
+    dialog.setAttribute('aria-label', title);
+    dialog.onclose = () => dialog.remove();
+    document.body.append(dialog);
+    dialog.showModal();
+    return dialog;
+  }
+  function download(filename, text, type) {
+    const url = URL.createObjectURL(new Blob([text], {type}));
+    const anchor = el('a');
+    anchor.download = filename;
+    anchor.href = url;
+    anchor.click();
+    setTimeout(() => URL.revokeObjectURL(url), 30000);
+  }
+  function exportCSV(title, headers, rows) {
+    const indices = headers.flatMap((h, i) => h && h !== '操作' ? [i] : []);
+    const quote = value => {
+      let cell = String(value ?? '');
+      if (/^\s*[=+@-]/.test(cell)) cell = "'" + cell;
+      return '"' + cell.replaceAll('"', '""') + '"';
+    };
+    const lines = [headers, ...rows].map((row, index) => indices.map(i => {
+      if (!index) return quote(headers[i]);
+      if (headers[i] === '序号') return quote(index);
+      if (headers[i] === '状态') return quote(row[i].replace(/去提醒$/, '').split('\n')[0]);
+      return quote(row[i]);
+    }).join(','));
+    download(title + '.csv', '\uFEFF' + lines.join('\r\n'), 'text/csv;charset=utf-8');
+  }
+  function validate(input) {
+    if (input?.format !== 'dms-snapshot-v1' || !input.grids || !Array.isArray(input.versions) ||
+        !input.details || typeof input.details !== 'object') throw Error('请选择设备管理快照 JSON');
+    const isRow = (r, n) => Array.isArray(r) && r.length === n && r.every(s => typeof s === 'string');
+    const grids = {};
+    for (const [name, schema] of Object.entries(original.grids)) {
+      const page = input.grids[name];
+      if (JSON.stringify(page?.headers) !== JSON.stringify(schema.headers) || !Array.isArray(page.rows) ||
+          !page.rows.every(row => isRow(row, schema.headers.length))) throw Error(name + '的表头或行数据不匹配');
+      grids[name] = {...schema, rows:page.rows};
+    }
+    for (const [name, col] of [['设备台账',0], ['保养基准书',7], ['全部保养任务',4]]) {
+      const ids = grids[name].rows.map(r => r[col]);
+      if (ids.some(id => !id) || ids.length !== new Set(ids).size) throw Error(name + '的编号为空或重复');
+    }
+    if (input.versions.length !== grids['保养基准书'].rows.length ||
+        input.versions.some(group => !Array.isArray(group) || !group.every(v => isRow(v, 5)))) throw Error('版本记录与基准书未对齐');
+    const tasks = new Map(grids['全部保养任务'].rows.map(r => [r[4],r[6]]));
+    for (const [id, d] of Object.entries(input.details)) {
+      if (!isRow(d?.fields, 12) || d.fields[2] !== id || tasks.get(id) !== d.fields[3] ||
+          !Array.isArray(d.lines) || !d.lines.length || !d.lines.every(row => isRow(row, 10))) throw Error('任务明细与单号或资产编码不匹配');
+    }
+    return {...original, grids, versions:input.versions, details:input.details, source:String(input.source || '本地导入')};
+  }
+  function replaceData(next) {
+    data = next;
+    window.resetLists();
+    window.shell.showUser(byName('设备台账').rows[0]?.[3], '离线用户', '设备管理');
+    document.querySelector('.offline').lastChild.textContent = data.source.includes('演示') ? '演示数据' : '离线仿真';
+    navigate('设备台账');
+  }
+  function manage() {
+    const box = el('div');
+    box.append(el('p', data.source, 'source-label'));
+    const grid = el('div', null, 'counts');
+    const metrics = Object.entries(data.grids).map(([name, page]) => [name, page.rows.length]);
+    metrics.push(['基准书版本记录', data.versions.flat().length], ['已采集任务详情', Object.keys(data.details).length],
+      ['点检明细', Object.values(data.details).reduce((n,d) => n + d.lines.length - 1, 0)]);
+    for (const [label, n] of metrics) {
+      const row = el('div');
+      row.append(el('span', label), el('strong', n));
+      grid.append(row);
+    }
+    box.append(grid, el('p', '修改仅在当前页面有效。可导出快照保留修改，再通过本地导入继续。刷新后恢复文件内置数据。'));
+    const file = el('input');
+    file.type = 'file';
+    file.accept = '.json,application/json';
+    file.hidden = true;
+    box.append(file);
+    const msg = el('p', '', 'import-msg');
+    box.append(msg);
+    const dialog = modal('数据管理', box, [
+      {label:'恢复内置数据',run:() => {
+        if (!confirm('将清除当前页面中的仿真修改，恢复内置数据。确认恢复？')) return false;
+        replaceData(structuredClone(original));
+      }},
+      {label:'导出快照',run:() => {
+        download('DMS-设备管理快照.json', JSON.stringify(data), 'application/json');
+        return false;
+      }},
+      {label:'导入快照',primary:true,run:() => {file.click();return false;}}
+    ]);
+    file.onchange = async () => {
+      if (!file.files.length) return;
+      try {
+        const next = validate(JSON.parse((await file.files[0].text()).replace(/^\uFEFF/, '')));
+        if (!dialog.open || !confirm('导入 ' + next.grids['设备台账'].rows.length + ' 台设备，替换当前页面数据？')) return;
+        replaceData(next);
+        dialog.close();
+        toast('已载入本地快照');
+      } catch (err) {
+        msg.textContent = err instanceof SyntaxError ? '文件格式错误，请选择设备管理快照 JSON。' : err.message;
+      } finally { file.value = ''; }
+    };
+  }
+  function home() {
+    const box = el('section', null, 'panel');
+    box.append(el('h1','设备管理系统','page-title'), el('p',data.source,'source-label'));
+    const links = el('div', null, 'home-links');
+    for (const [key, page] of Object.entries(data.grids)) {
+      const btn = button(key, () => navigate(key));
+      btn.append(el('strong',page.rows.length + ' 条'));
+      links.append(btn);
+    }
+    box.append(links);
+    content.replaceChildren(box);
+  }
+  function refresh() {
+    const grid = byName(active);
+    if (!grid) return home();
+    window.renderList(active, grid, {
+      toast,
+      export: rows => exportCSV(active,grid.headers,rows),
+      action: (label,index) => window.dmsAction(active,label,index,{data,toast,refresh,exportCSV,modal})
+    });
+  }
+  function navigate(name) {
+    if (name === '数据管理') return manage();
+    if (name === '操作文档') {
+      const box = el('div');
+      for (const text of ['在设备台账输入资产 ID 或设备名称，按回车搜索。横向滚动查看其余字段，点击编辑可在本地试改。',
+        '在设备保养下打开全部保养任务，点击查看可核对日期、点检项目和判定。返回后保留筛选条件和页码。',
+        '保养基准书的版本记录按单据显示。工作簿原件需在正式系统查看。点击保养计划与实际达成表，可按部门、设备及年度查询。',
+        '本地操作不会发送通知或写入业务系统。要保留本次仿真修改，请在数据管理中导出快照。']) box.append(el('p',text));
+      return modal(name,box,[{label:'关闭'}]);
+    }
+    if (name === 'PDA') return modal('PDA',el('p','正式系统此处为移动端入口，离线版仅包含电脑端设备业务页面。'),[{label:'关闭'}]);
+    if (!byName(name) && name !== '主页') return modal(name,el('p','该管理页的系统归属尚未确认，未载入跨系统的账号及权限记录。'),[{label:'关闭'}]);
+    active = name;
+    window.shell.activate(name);
+    refresh();
+  }
+  document.addEventListener('navigate', event => navigate(event.detail));
+  replaceData(validate(original));
+})();
+</script>
+</body>
+</html>
